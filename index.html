@@ -592,7 +592,7 @@
 
     <section class="pestana" id="fotos">
       <h2>Fotos</h2>
-      <p class="nota-gris">Haz clic en una foto para verla en grande. Puedes avanzar con las flechas.</p>
+      <p class="nota-gris" id="texto-fotos">Haz clic en una foto para verla en grande. Puedes avanzar con las flechas.</p>
       <div class="galeria" id="galeria"></div>
     </section>
 
@@ -738,10 +738,15 @@ Este es un segundo párrafo, para que veas cómo se separan.`
       },
     ];
 
-    // Fotos de la galería: están en la carpeta "fotos", al lado de esta página.
-    // Para agregar una, súbela a esa carpeta y escribe su nombre aquí.
-    const fotos = [
-    ];
+    // Fotos de la galería: están en la carpeta "fotos" y se llaman nam-001.jpg, nam-002.jpg, ...
+    // En "fotos/mini" está la misma foto en tamaño chico, para que la galería cargue rápido.
+    // Para agregar una foto: súbela como nam-234.jpg (y su versión chica) y cambia este número.
+    const cantidadFotos = 233;
+
+    // Arma la lista de nombres sola: "nam-001.jpg", "nam-002.jpg", ...
+    const fotos = Array.from({ length: cantidadFotos }, (_, i) =>
+      `nam-${String(i + 1).padStart(3, "0")}.jpg`
+    );
 
     // Resultados "publicados": los que verá todo el mundo.
     // Cuando descargues el respaldo, su contenido se pega aquí.
@@ -1245,7 +1250,7 @@ Este es un segundo párrafo, para que veas cómo se separan.`
       }
       galeria.innerHTML = fotos.map((foto, i) => `
         <button data-numero="${i}">
-          <img src="fotos/${foto}" alt="Foto ${i + 1} de la Copa NAM" loading="lazy">
+          <img src="fotos/mini/${foto}" alt="Foto ${i + 1} de la Copa NAM" loading="lazy">
         </button>`).join("");
     }
 
