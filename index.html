@@ -200,9 +200,13 @@
 
     .campeon {
       text-align: center;
-      margin-top: 15px;
-      font-size: 20px;
+      margin-top: 18px;
+      padding: 14px;
+      font-size: 22px;
       font-weight: 900;
+      background: var(--rojo);
+      border-radius: 12px;
+      line-height: 1.3;
     }
 
     /* ---------- Goleadores ---------- */
@@ -522,7 +526,21 @@
 
     .penales input { width: 52px !important; text-align: center; padding: 5px !important; }
 
-    footer { text-align: center; padding: 30px; opacity: 0.6; font-size: 14px; }
+    footer { text-align: center; padding: 30px 20px 40px; }
+
+    .instagram {
+      display: inline-block;
+      color: var(--blanco);
+      text-decoration: none;
+      font-size: 17px;
+      padding: 12px 26px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-radius: 30px;
+    }
+
+    .instagram:hover { background: var(--blanco); color: var(--fondo-arriba); }
+
+    .pie { margin-top: 18px; opacity: 0.6; font-size: 14px; }
 
     /* ---------- En celular: todo en una columna ---------- */
     @media (max-width: 800px) {
@@ -636,7 +654,12 @@
     <div class="contador" id="contador"></div>
   </div>
 
-  <footer>Copa NAM 2026</footer>
+  <footer>
+    <a class="instagram" href="https://www.instagram.com/namleague/" target="_blank" rel="noopener">
+      📷 Síguenos en Instagram: <b>@namleague</b>
+    </a>
+    <div class="pie">Copa NAM 2026</div>
+  </footer>
 
 
   <!-- ===================== JAVASCRIPT (lo que HACE) ===================== -->
@@ -781,6 +804,11 @@ Este es un segundo párrafo, para que veas cómo se separan.`
       Q2: { l: 5, v: 0, mejor: "Matías Middleton" },
       Q3: { l: 0, v: 3, mejor: "JM Maturana" },
       Q4: { l: 3, v: 2, mejor: "Lucas Medina" },
+      // Semifinales
+      S1: { l: 10, v: 2, mejor: "Eduardo Zúñiga" },
+      S2: { l: 2, v: 6, mejor: "JM Maturana" },
+      // Final
+      F: { l: 8, v: 0 },
     };
 
 
@@ -1024,8 +1052,11 @@ Este es un segundo párrafo, para que veas cómo se separan.`
         <div class="ronda ${extra}">
           <h3>${titulo}</h3>
           <div class="partidos">
-            ${ids.map(id => tarjetaPartido(partidosFinales.find(p => p.id === id))).join("")}
-            ${extra === "final" && ganador("F") ? `<div class="campeon">🏆 ${ganador("F")}</div>` : ""}
+            <!-- En la final, la tarjeta y el campeón van juntos en una caja -->
+            ${extra === "final"
+              ? `<div>${tarjetaPartido(partidosFinales.find(p => p.id === "F"))}
+                 ${ganador("F") ? `<div class="campeon">🏆 Campeón<br>${ganador("F")}</div>` : ""}</div>`
+              : ids.map(id => tarjetaPartido(partidosFinales.find(p => p.id === id))).join("")}
           </div>
         </div>`;
 
