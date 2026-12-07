@@ -552,7 +552,8 @@
     <button data-pestana="final">Fase final</button>
     <button data-pestana="goleadores">Goleadores</button>
     <button data-pestana="mejores">Mejores jugadores</button>
-    <button data-pestana="foro">Foro</button>
+    <!-- Foro escondido por ahora. Para volver a mostrarlo, borra los símbolos de comentario de esta línea:
+    <button data-pestana="foro">Foro</button> -->
     <button data-pestana="fotos">Fotos</button>
     <button data-pestana="cargar" class="admin">✏️ Cargar resultados</button>
   </nav>
@@ -754,7 +755,7 @@ Este es un segundo párrafo, para que veas cómo se separan.`
       A1: { l: 1, v: 1, mejor: "Tomás Netz" },
       A2: { l: 1, v: 6, mejor: "Simón Pimstein" },
       A3: { l: 3, v: 0, mejor: "Chico Pedro" },
-      A4: { l: 6, v: 1, mejor: "Franco Bastarrica" },
+      A4: { l: 1, v: 6, mejor: "Franco Bastarrica" },
       A5: { l: 1, v: 0, mejor: "Lucas Medina" },
       A6: { l: 5, v: 0, mejor: "Tomás Netz" },
       B1: { l: 2, v: 1, mejor: "Thomas Peake" },
@@ -775,6 +776,11 @@ Este es un segundo párrafo, para que veas cómo se separan.`
       D4: { l: 7, v: 1, mejor: "Ganador Yáñez" },
       D5: { l: 2, v: 1, mejor: "JM Maturana" },
       D6: { l: 4, v: 1, mejor: "Renato Medina" },
+      // Cuartos de final
+      Q1: { l: 0, v: 3, mejor: "Thoma Peake" },
+      Q2: { l: 5, v: 0, mejor: "Matías Middleton" },
+      Q3: { l: 0, v: 3, mejor: "JM Maturana" },
+      Q4: { l: 3, v: 2, mejor: "Lucas Medina" },
     };
 
 
@@ -809,8 +815,9 @@ Este es un segundo párrafo, para que veas cómo se separan.`
       { id: "Q2", nombre: "Cuartos 2", fase: "Cuartos de final", local: "CSD Carlos Peralta", visita: "CD Haitianos de Renca" },
       { id: "Q3", nombre: "Cuartos 3", fase: "Cuartos de final", local: "Real Poncetes",      visita: "UD Rodilla" },
       { id: "Q4", nombre: "Cuartos 4", fase: "Cuartos de final", local: "Astorga United",     visita: "Philip Hoyas FC" },
-      { id: "S1", nombre: "Semifinal 1", fase: "Semifinales",    local: { ganador: "Q1" },      visita: { ganador: "Q2" } },
-      { id: "S2", nombre: "Semifinal 2", fase: "Semifinales",    local: { ganador: "Q3" },      visita: { ganador: "Q4" } },
+      // Las semifinales también se eligieron a mano
+      { id: "S1", nombre: "Semifinal 1", fase: "Semifinales",    local: "CSD Carlos Peralta", visita: "Astorga United" },
+      { id: "S2", nombre: "Semifinal 2", fase: "Semifinales",    local: "CA Atalaya",         visita: "UD Rodilla" },
       { id: "F",  nombre: "Final",       fase: "Final",          local: { ganador: "S1" },      visita: { ganador: "S2" } },
     ];
 
