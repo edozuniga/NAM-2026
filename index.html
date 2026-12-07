@@ -36,12 +36,11 @@
     header { text-align: center; padding: 50px 20px 20px; }
 
     .logo {
-      width: 130px;
-      height: 130px;
-      background: var(--blanco);
-      border-radius: 50%;
-      padding: 18px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      width: 220px;
+      height: 220px;
+      object-fit: contain;
+      /* Sombra que sigue la forma del logo, para que resalte sobre el azul */
+      filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.35));
     }
 
     .titulo {
@@ -375,6 +374,80 @@
       cursor: pointer;
     }
 
+    /* ---------- Fotos ---------- */
+    .galeria {
+      display: grid;
+      /* Cada foto mide al menos 280px; caben las que se puedan por fila */
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .galeria button {
+      padding: 0;
+      border: none;
+      background: var(--tarjeta);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: zoom-in;
+      aspect-ratio: 4 / 3;
+    }
+
+    .galeria img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.25s;
+    }
+
+    .galeria button:hover img { transform: scale(1.05); }
+
+    /* Foto en grande al hacer clic */
+    .visor {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 20, 0.92);
+      z-index: 20;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .visor.abierto { display: flex; }
+
+    .visor img {
+      max-width: 92vw;
+      max-height: 88vh;
+      border-radius: 10px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .visor button {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.15);
+      color: var(--blanco);
+      border: none;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      font-size: 28px;
+      cursor: pointer;
+    }
+
+    .visor button:hover { background: rgba(255, 255, 255, 0.3); }
+    .visor .anterior { left: 20px; top: 50%; transform: translateY(-50%); }
+    .visor .siguiente { right: 20px; top: 50%; transform: translateY(-50%); }
+    .visor .cerrar-visor { top: 20px; right: 20px; }
+
+    .visor .contador {
+      position: absolute;
+      bottom: 20px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      opacity: 0.8;
+    }
+
     /* ---------- Cargar resultados ---------- */
     .aviso {
       background: rgba(254, 48, 49, 0.15);
@@ -480,6 +553,7 @@
     <button data-pestana="goleadores">Goleadores</button>
     <button data-pestana="mejores">Mejores jugadores</button>
     <button data-pestana="foro">Foro</button>
+    <button data-pestana="fotos">Fotos</button>
     <button data-pestana="cargar" class="admin">✏️ Cargar resultados</button>
   </nav>
 
@@ -516,6 +590,12 @@
       <div class="cuadricula-foro" id="contenedor-foro"></div>
     </section>
 
+    <section class="pestana" id="fotos">
+      <h2>Fotos</h2>
+      <p class="nota-gris">Haz clic en una foto para verla en grande. Puedes avanzar con las flechas.</p>
+      <div class="galeria" id="galeria"></div>
+    </section>
+
     <section class="pestana" id="cargar">
       <h2>Cargar resultados</h2>
       <div class="aviso">
@@ -544,6 +624,15 @@
       <div class="fecha" id="ventana-fecha"></div>
       <div class="texto" id="ventana-texto"></div>
     </article>
+  </div>
+
+  <!-- Visor para ver una foto en grande -->
+  <div class="visor" id="visor">
+    <img id="visor-foto" alt="">
+    <button class="anterior" id="foto-anterior" aria-label="Anterior">‹</button>
+    <button class="siguiente" id="foto-siguiente" aria-label="Siguiente">›</button>
+    <button class="cerrar-visor" id="cerrar-visor" aria-label="Cerrar">×</button>
+    <div class="contador" id="contador"></div>
   </div>
 
   <footer>Copa NAM 2026</footer>
@@ -647,6 +736,11 @@ Este es un segundo párrafo, para que veas cómo se separan.`
         resumen: "Aquí va un resumen corto que se ve en el cuadrado del foro.",
         texto: `Texto completo del reportaje 6.`
       },
+    ];
+
+    // Fotos de la galería: están en la carpeta "fotos", al lado de esta página.
+    // Para agregar una, súbela a esa carpeta y escribe su nombre aquí.
+    const fotos = [
     ];
 
     // Resultados "publicados": los que verá todo el mundo.
@@ -1137,6 +1231,51 @@ Este es un segundo párrafo, para que veas cómo se separan.`
        ARRANCAR — dibujar todo al abrir la página
        ========================================================= */
 
+    /* =========================================================
+       FOTOS — galería y visor
+       ========================================================= */
+
+    let fotoActual = 0;
+
+    function dibujarFotos() {
+      const galeria = document.getElementById("galeria");
+      if (fotos.length === 0) {
+        galeria.innerHTML = `<p class="nota-gris">Pronto subiremos las fotos del torneo 📸</p>`;
+        return;
+      }
+      galeria.innerHTML = fotos.map((foto, i) => `
+        <button data-numero="${i}">
+          <img src="fotos/${foto}" alt="Foto ${i + 1} de la Copa NAM" loading="lazy">
+        </button>`).join("");
+    }
+
+    function verFoto(numero) {
+      // El % hace que después de la última vuelva a la primera (y al revés)
+      fotoActual = (numero + fotos.length) % fotos.length;
+      document.getElementById("visor-foto").src = "fotos/" + fotos[fotoActual];
+      document.getElementById("contador").textContent = `${fotoActual + 1} / ${fotos.length}`;
+      document.getElementById("visor").classList.add("abierto");
+    }
+
+    function cerrarVisor() { document.getElementById("visor").classList.remove("abierto"); }
+
+    document.getElementById("galeria").addEventListener("click", e => {
+      const boton = e.target.closest("button");
+      if (boton) verFoto(Number(boton.dataset.numero));
+    });
+    document.getElementById("foto-anterior").addEventListener("click", () => verFoto(fotoActual - 1));
+    document.getElementById("foto-siguiente").addEventListener("click", () => verFoto(fotoActual + 1));
+    document.getElementById("cerrar-visor").addEventListener("click", cerrarVisor);
+    document.getElementById("visor").addEventListener("click", e => {
+      if (e.target.id === "visor") cerrarVisor();
+    });
+    document.addEventListener("keydown", e => {
+      if (!document.getElementById("visor").classList.contains("abierto")) return;
+      if (e.key === "ArrowLeft") verFoto(fotoActual - 1);
+      if (e.key === "ArrowRight") verFoto(fotoActual + 1);
+      if (e.key === "Escape") cerrarVisor();
+    });
+
     function dibujarTodo() {
       dibujarGrupos();
       dibujarLlaves();
@@ -1146,6 +1285,7 @@ Este es un segundo párrafo, para que veas cómo se separan.`
 
     dibujarGoleadores();
     dibujarForo();
+    dibujarFotos();
     dibujarCarga();
     dibujarTodo();
 
